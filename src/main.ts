@@ -162,3 +162,6 @@ if (first) {
     playIntro(first);
   }
 }
+
+// TEMPORARY birthday surprise: delete this line to undo.
+import './party';
