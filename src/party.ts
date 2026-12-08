@@ -75,13 +75,30 @@ function cycle(el: HTMLElement) {
 
 // ---- Playlist: audio1..audio4, loops forever ----
 const audio = new Audio();
-let track = 0;
+// Random order: shuffle once per pass, reshuffle each time the list wraps.
+function shuffled<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+let order = shuffled(TRACKS);
+let pos = 0;
 function playTrack(i: number) {
-  track = i;
-  audio.src = BASE + 'audio/' + TRACKS[track];
+  pos = i;
+  audio.src = BASE + 'audio/' + order[pos];
   audio.play().catch(() => {});
 }
-audio.addEventListener('ended', () => playTrack((track + 1) % TRACKS.length));
+audio.addEventListener('ended', () => {
+  if (pos + 1 >= order.length) {
+    order = shuffled(TRACKS);
+    playTrack(0);
+  } else {
+    playTrack(pos + 1);
+  }
+});
 
 // ---- Start: music + every photo at once ----
 root.querySelector<HTMLButtonElement>('.party-start')!.addEventListener('click', () => {
